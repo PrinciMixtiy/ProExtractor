@@ -578,13 +578,23 @@ class DesktopDownloader:
 
             postprocessors = []
             if audio_only:
-                options['format'] = 'bestaudio/best'
+                # Never fall back to a video stream for audio-only downloads.
+                # This downloads only the highest-bitrate audio format, avoiding
+                # the bandwidth cost of a full MP4 or WebM container.
+                options['format'] = 'bestaudio[acodec!=none]/bestaudio'
+                options['format_sort'] = ['abr', 'asr', 'channels', 'acodec']
                 # Resolve to a real codec — never pass "audio_only" as codec name
                 audio_format = format if format in (
                     'mp3', 'm4a', 'wav', 'flac', 'ogg') else 'mp3'
                 postprocessors.append({
                     'key': 'FFmpegExtractAudio',
                     'preferredcodec': audio_format,
+                    'preferredquality': '192',
+                })
+                postprocessors.append({
+                    'key': 'FFmpegMetadata',
+                    'add_metadata': True,
+                    'add_chapters': True,
                 })
             else:
                 # Extension-Agnostic Input: Allow high-res (4K/8K) WebM sources but merge to MP4.
@@ -611,7 +621,8 @@ class DesktopDownloader:
                 options['writethumbnail'] = True
                 postprocessors.append(
                     {'key': 'FFmpegThumbnailsConvertor', 'format': 'jpg'})
-                postprocessors.append({'key': 'FFmpegMetadata'})
+                if not audio_only:
+                    postprocessors.append({'key': 'FFmpegMetadata'})
                 postprocessors.append({
                     'key': 'EmbedThumbnail',
                     'already_have_thumbnail': False,
