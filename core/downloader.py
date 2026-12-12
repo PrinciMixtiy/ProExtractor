@@ -520,8 +520,6 @@ class DesktopDownloader:
                     else:
                         if status_callback:
                             status_callback("Processing...")
-                    if progress_callback:
-                        progress_callback(100.0, 0, 0)
 
             # Build output template — use yt-dlp's native template to avoid
             # a separate extract_info pre-fetch before the actual download.

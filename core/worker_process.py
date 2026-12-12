@@ -81,6 +81,7 @@ def download_worker_process(url, output_path, options, result_queue, cancel_even
     try:
         downloader = DesktopDownloader()
         logger.info(f"Starting download: {url} -> {output_path}")
+        status_callback("Starting download...")
         
         result = downloader.download_with_retry(
             url=url,

@@ -1538,12 +1538,22 @@ class MainWindow(QMainWindow):
         widget = self.visible_widgets.get(task_id)
         if widget:
             widget.update_progress(p, speed, eta)
+        item = self.history_manager.get_by_id(task_id)
+        if item and item.get("status") != DownloadStatus.PROCESSING.value:
+            self.history_manager.update_task(
+                task_id, {"status": DownloadStatus.PROCESSING.value}
+            )
 
     def _on_worker_status(self, task_id: str, msg: str):
         """Update status only if the task widget is currently visible."""
         widget = self.visible_widgets.get(task_id)
         if widget:
             widget.set_status(msg)
+        item = self.history_manager.get_by_id(task_id)
+        if item and item.get("status") != DownloadStatus.PROCESSING.value:
+            self.history_manager.update_task(
+                task_id, {"status": DownloadStatus.PROCESSING.value}
+            )
 
     def _cleanup_worker(self, task_id):
         if task_id in self.active_workers:

@@ -1138,6 +1138,8 @@ class TaskItem(QFrame):
         elif "Skipped" in text: self.current_status = "skipped"
         elif "Queued" in text: self.current_status = DownloadStatus.DOWNLOADING.value
         self._update_ui_state()
+        if "Converting" in text:
+            self.progress_bar.setRange(0, 0)
 
     def set_finished(self, path: str):
         self.current_status = DownloadStatus.COMPLETED.value
