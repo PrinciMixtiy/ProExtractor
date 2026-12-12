@@ -28,6 +28,7 @@ import os
 import re
 import time
 import logging
+import shutil
 from typing import Any, Dict, Optional, Callable
 from yt_dlp import YoutubeDL
 from core.config import config
@@ -78,6 +79,22 @@ class DesktopDownloader:
     def __init__(self):
         # We don't need a default output path as it's provided per download
         pass
+
+    def _challenge_solver_options(self) -> Dict[str, Any]:
+        """Build yt-dlp JavaScript challenge solver options."""
+        js_runtimes = {}
+        deno_path = shutil.which('deno')
+        if deno_path:
+            js_runtimes['deno'] = {'path': deno_path}
+
+        node_path = shutil.which('node')
+        if node_path:
+            js_runtimes['node'] = {'path': node_path}
+
+        return {
+            'js_runtimes': js_runtimes,
+            'remote_components': ['ejs:github'],
+        }
 
     def _apply_browser_cookies(self, ydl_opts: Dict[str, Any], url: str) -> None:
         """Apply browser cookies based on per-domain auth settings.
@@ -264,10 +281,10 @@ class DesktopDownloader:
                 'extractor_args': {
                     'youtube': {
                         'player_client': ['web_embedded', 'android', 'ios', 'web'],
-                        'remote_components': ['ejs:github']
                     }
                 },
             }
+            ydl_opts.update(self._challenge_solver_options())
 
             # Apply browser cookies based on per-domain auth settings
             self._apply_browser_cookies(ydl_opts, url)
@@ -537,12 +554,12 @@ class DesktopDownloader:
                 'extractor_args': {
                     'youtube': {
                         'player_client': ['web_embedded', 'android', 'web'],
-                        'remote_components': ['ejs:github']
                     }
                 },
                 # NEW STRATEGY: Prioritize Resolution first, then TV compatibility (H.264/AAC).
                 'format_sort': ['res', 'ext:mp4:m4a', 'vcodec:h264', 'codec:a:m4a'],
             }
+            options.update(self._challenge_solver_options())
 
             # Only set merge_output_format for video downloads; omitting the key
             # entirely for audio-only avoids yt-dlp mishandling a None value.
