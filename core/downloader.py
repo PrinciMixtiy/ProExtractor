@@ -578,11 +578,21 @@ class DesktopDownloader:
 
             postprocessors = []
             if audio_only:
-                # Never fall back to a video stream for audio-only downloads.
-                # This downloads only the highest-bitrate audio format, avoiding
-                # the bandwidth cost of a full MP4 or WebM container.
-                options['format'] = 'bestaudio[acodec!=none]/bestaudio'
-                options['format_sort'] = ['abr', 'asr', 'channels', 'acodec']
+                # Prefer a standalone audio stream to avoid downloading video.
+                # If YouTube does not expose one for this session, fall back to
+                # the smallest available video/A/V stream and extract its audio.
+                options['format'] = (
+                    'bestaudio[acodec!=none]'
+                    '/bestaudio'
+                    '/worstvideo+worstaudio'
+                    '/worst'
+                )
+                options['format_sort'] = [
+                    'res',
+                    'ext:mp4:m4a',
+                    'vcodec:h264',
+                    'codec:a:m4a',
+                ]
                 # Resolve to a real codec — never pass "audio_only" as codec name
                 audio_format = format if format in (
                     'mp3', 'm4a', 'wav', 'flac', 'ogg') else 'mp3'
